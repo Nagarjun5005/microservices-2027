@@ -18,4 +18,13 @@ public interface AccountsService {
      * @return the customer's details, with their account in {@code accountDto}
      */
     CustomerDto fetchAccount(String mobileNumber);
+
+    /**
+     * Updates a customer and their account. The account is found by
+     * {@code accountDto.accountNumber}, and the customer through that account.
+     *
+     * @param customerDto the new details, including {@code accountDto}
+     * @return true if the update was applied, false if no account details were sent
+     */
+    boolean updateAccount(CustomerDto customerDto);
 }

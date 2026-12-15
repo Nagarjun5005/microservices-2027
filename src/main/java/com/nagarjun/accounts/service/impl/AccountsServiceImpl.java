@@ -71,6 +71,46 @@ public class AccountsServiceImpl implements AccountsService {
     }
 
     /**
+     * Account number is the key: it finds the account, and the account's customerId finds the customer.
+     * The account number and customerId themselves never change.
+     */
+    @Override
+    @Transactional
+    public boolean updateAccount(CustomerDto customerDto) {
+        AccountDto accountDto = customerDto.getAccountDto();
+        if (accountDto == null || accountDto.getAccountNumber() == null) {
+            return false;
+        }
+
+        Accounts accounts = accountsRepository.findById(accountDto.getAccountNumber())
+                .orElseThrow(() -> new ResourceNotFoundException("Account", "accountNumber",
+                        accountDto.getAccountNumber().toString()));
+        AccountsMapper.mapToAccounts(accountDto, accounts);
+        accounts.setUpdatedAt(LocalDateTime.now());
+        accounts.setUpdatedBy(SYSTEM_USER);
+        accountsRepository.save(accounts);
+
+        Long customerId = accounts.getCustomerId();
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "customerId", customerId.toString()));
+
+        // A new mobile number must not already belong to another customer
+        customerRepository.findByMobileNumber(customerDto.getMobileNumber())
+                .filter(other -> !other.getCustomerId().equals(customerId))
+                .ifPresent(other -> {
+                    throw new CustomerAlreadyExistsException(
+                            "Customer already registered with the given mobile number "
+                                    + customerDto.getMobileNumber());
+                });
+
+        CustomerMapper.mapToCustomer(customerDto, customer);
+        customer.setUpdatedAt(LocalDateTime.now());
+        customer.setUpdatedBy(SYSTEM_USER);
+        customerRepository.save(customer);
+        return true;
+    }
+
+    /**
      * Builds a savings account for the customer at the default branch,
      * with a random 10-digit account number.
      */
