@@ -110,6 +110,18 @@ public class AccountsServiceImpl implements AccountsService {
         return true;
     }
 
+    /** Deletes the account first, then the customer, in one transaction. */
+    @Override
+    @Transactional
+    public boolean deleteAccount(String mobileNumber) {
+        Customer customer = customerRepository.findByMobileNumber(mobileNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber));
+
+        accountsRepository.deleteByCustomerId(customer.getCustomerId());
+        customerRepository.deleteById(customer.getCustomerId());
+        return true;
+    }
+
     /**
      * Builds a savings account for the customer at the default branch,
      * with a random 10-digit account number.

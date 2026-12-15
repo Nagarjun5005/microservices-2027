@@ -27,4 +27,12 @@ public interface AccountsService {
      * @return true if the update was applied, false if no account details were sent
      */
     boolean updateAccount(CustomerDto customerDto);
+
+    /**
+     * Deletes a customer and their account.
+     *
+     * @param mobileNumber the customer's mobile number
+     * @return true once both are deleted
+     */
+    boolean deleteAccount(String mobileNumber);
 }

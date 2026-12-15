@@ -14,4 +14,7 @@ public interface AccountsRepository extends JpaRepository<Accounts, Long> {
 
     Optional<Accounts>findByCustomerId(Long customerid);
 
+    /** Must run inside a transaction: the service method calling it is @Transactional. */
+    void deleteByCustomerId(Long customerId);
+
 }
