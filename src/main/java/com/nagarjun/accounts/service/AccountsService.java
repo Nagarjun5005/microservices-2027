@@ -10,4 +10,12 @@ public interface AccountsService {
      * @param customerDto the customer's details
      */
     void createAccount(CustomerDto customerDto);
+
+    /**
+     * Fetches a customer and their account by mobile number.
+     *
+     * @param mobileNumber the customer's mobile number
+     * @return the customer's details, with their account in {@code accountDto}
+     */
+    CustomerDto fetchAccount(String mobileNumber);
 }

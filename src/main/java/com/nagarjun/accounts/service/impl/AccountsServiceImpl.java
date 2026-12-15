@@ -1,10 +1,13 @@
 package com.nagarjun.accounts.service.impl;
 
 import com.nagarjun.accounts.constants.AccountsConstants;
+import com.nagarjun.accounts.dto.AccountDto;
 import com.nagarjun.accounts.dto.CustomerDto;
 import com.nagarjun.accounts.entity.Accounts;
 import com.nagarjun.accounts.entity.Customer;
 import com.nagarjun.accounts.exception.CustomerAlreadyExistsException;
+import com.nagarjun.accounts.exception.ResourceNotFoundException;
+import com.nagarjun.accounts.mapper.AccountsMapper;
 import com.nagarjun.accounts.mapper.CustomerMapper;
 import com.nagarjun.accounts.repository.AccountsRepository;
 import com.nagarjun.accounts.repository.CustomerRepository;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -45,6 +49,25 @@ public class AccountsServiceImpl implements AccountsService {
         Customer savedCustomer = customerRepository.save(customer);
 
         accountsRepository.save(createNewAccount(savedCustomer));
+    }
+
+    @Override
+    public CustomerDto fetchAccount(String mobileNumber) {
+
+        //if there is no account throw resource not found exception
+        Customer customerFound = customerRepository.findByMobileNumber(mobileNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber));
+
+        //i need to find the account details
+        Accounts accounts = accountsRepository.findByCustomerId(customerFound.getCustomerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Account", "customerId",
+                        customerFound.getCustomerId().toString()));
+
+        CustomerDto customerDto = CustomerMapper.mapToCustomerDto(customerFound, new CustomerDto());
+        AccountDto accountDto = AccountsMapper.mapToAccountDto(accounts, new AccountDto());
+        customerDto.setAccountDto(accountDto);
+        return customerDto;
+
     }
 
     /**
