@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
  * Not a table itself: its fields are inherited into each subclass's table.
  */
 @MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
 @ToString

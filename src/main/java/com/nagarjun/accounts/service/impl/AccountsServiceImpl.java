@@ -16,15 +16,11 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @AllArgsConstructor
 public class AccountsServiceImpl implements AccountsService {
-
-    private static final String SYSTEM_USER = "Anonymous";
 
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
@@ -44,8 +40,6 @@ public class AccountsServiceImpl implements AccountsService {
                 });
 
         Customer customer = CustomerMapper.mapToCustomer(customerDto, new Customer());
-        customer.setCreatedAt(LocalDateTime.now());
-        customer.setCreatedBy(SYSTEM_USER);
         Customer savedCustomer = customerRepository.save(customer);
 
         accountsRepository.save(createNewAccount(savedCustomer));
@@ -86,8 +80,6 @@ public class AccountsServiceImpl implements AccountsService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account", "accountNumber",
                         accountDto.getAccountNumber().toString()));
         AccountsMapper.mapToAccounts(accountDto, accounts);
-        accounts.setUpdatedAt(LocalDateTime.now());
-        accounts.setUpdatedBy(SYSTEM_USER);
         accountsRepository.save(accounts);
 
         Long customerId = accounts.getCustomerId();
@@ -104,8 +96,6 @@ public class AccountsServiceImpl implements AccountsService {
                 });
 
         CustomerMapper.mapToCustomer(customerDto, customer);
-        customer.setUpdatedAt(LocalDateTime.now());
-        customer.setUpdatedBy(SYSTEM_USER);
         customerRepository.save(customer);
         return true;
     }
@@ -132,8 +122,6 @@ public class AccountsServiceImpl implements AccountsService {
         newAccount.setAccountNumber(generateAccountNumber());
         newAccount.setAccountType(AccountsConstants.SAVINGS);
         newAccount.setBranchAddress(AccountsConstants.ADDRESS);
-        newAccount.setCreatedAt(LocalDateTime.now());
-        newAccount.setCreatedBy(SYSTEM_USER);
         return newAccount;
     }
 
