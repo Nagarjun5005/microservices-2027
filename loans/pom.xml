@@ -11,6 +11,7 @@
 	<groupId>com.nagarjun</groupId>
 	<artifactId>loans</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
 	<name>loans</name>
 	<description>Loans microservice of the bank app</description>
 	<properties>
@@ -84,6 +85,16 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<!-- Buildpacks: `mvnw spring-boot:build-image` builds this image, no Dockerfile needed -->
+				<configuration>
+					<image>
+						<name>nagarjun/${project.artifactId}:s1</name>
+						<env>
+							<!-- Java version the image runs on; matches java.version above -->
+							<BP_JVM_VERSION>21</BP_JVM_VERSION>
+						</env>
+					</image>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
