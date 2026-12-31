@@ -11,6 +11,7 @@
 	<groupId>com.nagarjun</groupId>
 	<artifactId>cards</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
 	<name>cards</name>
 	<description>Cards microservice of the bank app</description>
 	<properties>
@@ -84,6 +85,28 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- Google Jib: builds the image from the compiled classes, no Dockerfile needed.
+			     `mvnw compile jib:dockerBuild` puts it in the local Docker; `jib:build` pushes to a registry. -->
+			<plugin>
+				<groupId>com.google.cloud.tools</groupId>
+				<artifactId>jib-maven-plugin</artifactId>
+				<version>3.5.4</version>
+				<configuration>
+					<from>
+						<!-- Java 21 runtime, same base image as the accounts Dockerfile -->
+						<image>eclipse-temurin:21-jre</image>
+					</from>
+					<to>
+						<image>nagarjun/${project.artifactId}:s1</image>
+					</to>
+					<container>
+						<!-- The port set in application.yml (server.port) -->
+						<ports>
+							<port>9000</port>
+						</ports>
+					</container>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
