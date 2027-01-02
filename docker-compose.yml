@@ -1,0 +1,50 @@
+# Runs all the bank microservices together.
+#   Start:  docker compose up -d
+#   Stop:   docker compose down
+# The images must exist first (local build or Docker Hub):
+#   accounts -> Dockerfile, cards -> Jib, loans -> Buildpacks.
+# Each service keeps its own in-memory H2 database, so data is lost when a container stops.
+
+services:
+
+  accounts:
+    image: nagarjun20/accounts:s1
+    container_name: accounts-2027
+    ports:
+      - "8081:8081"   # host:container; the app listens on 8081 (application.yml)
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - nagarjun-bank
+
+  cards:
+    image: nagarjun20/cards:s1
+    container_name: cards-2027
+    ports:
+      - "9000:9000"
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - nagarjun-bank
+
+  loans:
+    image: nagarjun20/loans:s1
+    container_name: loans-2027
+    ports:
+      - "8090:8090"
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - nagarjun-bank
+
+# One shared network so the services can later call each other by name
+# (e.g. http://cards:9000 from inside the accounts container).
+networks:
+  nagarjun-bank:
+    driver: bridge
